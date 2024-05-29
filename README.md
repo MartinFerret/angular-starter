@@ -25,3 +25,13 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Prettier
+
+Sur Intellij, aller dans File -> Settings -> Languages & Frameworks -> Javascript -> Prettier, puis cocher "Manual Prettier configuration".
+Ensuite dans "Prettier Package" sélectionner dans node_modules le dossier de prettier tel que "~\<adresse dossier>\<nom du projet>\node_modules\prettier", et enfin cocher "Run on save", et puis "OK"/"Apply".
+
+## ESLint
+
+Sur Intellij, aller dans File -> Settings -> Languages & Frameworks -> Javascript -> Code Quality Tools -> ESLint, puis cocher "Automatic ESLint configuration" et "Run ESLint --fix on save", et puis "OK"/"Apply".
+
