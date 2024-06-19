@@ -11,7 +11,8 @@
         "plugin:@typescript-eslint/recommended",
         "plugin:@angular-eslint/recommended",
         "plugin:@angular-eslint/template/process-inline-templates",
-        "plugin:prettier/recommended"
+        "plugin:prettier/recommended",
+        "plugin:storybook/recommended"
       ],
       "rules": {
         "@angular-eslint/directive-selector": [
@@ -62,6 +63,6 @@
         "sonarjs/no-duplicate-string": "off"
       }
     }
-  ]
-
+  ],
+  "ignorePatterns":  ["src/stories/**.component.ts"]
 }
