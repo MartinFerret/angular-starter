@@ -9,7 +9,8 @@
     "test": "ng test",
     "serve:ssr:StarterAngularTemplate": "node dist/starter-angular-template/server/server.mjs",
     "storybook": "ng run StarterAngularTemplate:storybook",
-    "build-storybook": "ng run StarterAngularTemplate:build-storybook"
+    "build-storybook": "ng run StarterAngularTemplate:build-storybook",
+    "lint": "ng lint"
   },
   "private": true,
   "dependencies": {
@@ -52,10 +53,12 @@
     "@types/node": "^18.18.0",
     "@typescript-eslint/eslint-plugin": "^7.11.0",
     "@typescript-eslint/parser": "^7.11.0",
+    "chromatic": "^11.5.3",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.1.3",
     "eslint-plugin-sonar": "^0.14.1",
     "eslint-plugin-sonarjs": "^1.0.3",
+    "eslint-plugin-storybook": "^0.8.0",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
