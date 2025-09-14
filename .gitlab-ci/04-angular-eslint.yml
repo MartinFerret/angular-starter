@@ -1,0 +1,7 @@
+lint:eslint:
+  stage: lint
+  extends:
+    - .angular-install
+    - .only-merge-and-main
+  script:
+    - npm run lint

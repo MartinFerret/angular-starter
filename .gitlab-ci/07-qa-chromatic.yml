@@ -1,0 +1,14 @@
+publish:chromatic:
+  stage: chromatic
+  extends: .angular-install
+  script:
+    - npx chromatic --project-token=$CHROMATIC_TOKEN --exit-zero-on-changes
+  rules:
+    - if: '$CHROMATIC_TOKEN'
+      when: on_success
+    - if: '$CHROMATIC_TOKEN == null'
+      when: manual
+      allow_failure: true
+    - if: '$CHROMATIC_TOKEN == ""'
+      when: manual
+      allow_failure: true

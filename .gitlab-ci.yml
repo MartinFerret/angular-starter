@@ -4,6 +4,21 @@ variables:
   ANGULAR_CLI_VERSION: "@angular/cli@18.0.1"
   PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.44.1-jammy"
   BUILD_ENV: "production"
+  NPM_CI: "true"
+  CACHE_KEY: "node-${CI_COMMIT_REF_SLUG}"
+
+include:
+  - project: internal-tools/ci-cd/gitlab
+    file:
+      - .gitlab-ci/00-variables.yml
+      - .gitlab-ci/01-templates.yml
+      - .gitlab-ci/02-angular-install.yml
+      - .gitlab-ci/03-angular-build.yml
+      - .gitlab-ci/04-angular-eslint.yml
+      - .gitlab-ci/05-angular-karma.yml
+      - .gitlab-ci/06-qa-playwright.yml
+      - .gitlab-ci/07-qa-chromatic.yml
+      - .gitlab-ci/08-quality-sonarqube.yml
 
 stages:
   - build
@@ -13,74 +28,3 @@ stages:
   - sonarqube-check
   - prePackaging
   - chromatic
-
-.installation-npm:
-  before_script:
-    - npm install -g $ANGULAR_CLI_VERSION
-    - npm install
-
-include:
-  - project: internal-tools/ci-cd/gitlab
-    file:
-      - sections/variables.yml
-      - sections/analyze/osvscanner-npm.yml
-
-build:
-  extends: .installation-npm
-  stage: build
-  cache:
-    policy: pull
-    paths:
-      - node_modules/
-  script:
-      - npm run build -- --configuration=$BUILD_ENV
-  artifacts:
-    paths:
-      - dist/
-
-eslint_lint:
-  extends: .installation-npm
-  stage: lint
-  script:
-    - npm run lint
-
-test:
-  extends: .installation-npm
-  stage: test
-  script:
-    - apt-get update
-    - wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-    - apt-get install -y ./google-chrome*.deb
-    - export CHROME_BIN=/usr/bin/google-chrome
-    - npm run test -- --browsers=ChromeHeadlessCI --no-watch
-
-playwright:
-  extends: .installation-npm
-  stage: playwright
-  image: $PLAYWRIGHT_IMAGE
-  script:
-    - npx playwright install --with-deps chromium
-    - npx playwright test --max-failures=10
-
-chromatic:
-  extends: .installation-npm
-  stage: chromatic
-  script:
-    - npx chromatic --project-token=$CHROMATIC_TOKEN --exit-zero-on-changes
-
-sonarqube-check:
-  stage: sonarqube-check
-  image:
-    name: sonarsource/sonar-scanner-cli:5.0
-    entrypoint: [""]
-  variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    GIT_DEPTH: "0"
-    SONAR_TOKEN: "${SONAR_TOKEN}"
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .sonar/cache
-  script:
-    - sonar-scanner
-  allow_failure: true

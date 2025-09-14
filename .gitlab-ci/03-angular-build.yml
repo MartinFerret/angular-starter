@@ -1,0 +1,8 @@
+build:angular:
+  stage: build
+  extends:
+    - .angular-install
+    - .angular-artifacts
+    - .only-merge-and-main
+  script:
+    - npm run build -- --configuration=$BUILD_ENV

@@ -1,0 +1,7 @@
+variables:
+  NODE_IMAGE: "node:20.11.1"
+  ANGULAR_CLI_VERSION: "@angular/cli@18.0.1"
+  PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.44.1-jammy"
+  BUILD_ENV: "production"
+  NPM_CI: "true"
+  CACHE_KEY: "node-${CI_COMMIT_REF_SLUG}"

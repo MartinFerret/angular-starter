@@ -1,63 +1,125 @@
-# StarterAngularTemplate
+# Starter Angular Template
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.1.
+This project is a starter kit for Angular applications, generated with [Angular CLI](https://github.com/angular/angular-cli).  
+It provides a complete development environment with code quality tools, testing setup, mocking utilities, Storybook, and CI/CD configuration.
 
-## Prettier
+---
 
-Sur Intellij, aller dans File -> Settings -> Languages & Frameworks -> Javascript -> Prettier, puis cocher "Manual Prettier configuration".
-Ensuite dans "Prettier Package" sélectionner dans node_modules le dossier de prettier tel que "~\<adresse dossier>\<nom du projet>\node_modules\prettier", et enfin cocher "Run on save", et puis "OK"/"Apply".
+## Technology Stack
 
-## ESLint
+- Angular 19.2.5+ with server-side rendering (SSR)
+- Express for SSR
+- RxJS and Zone.js
+- Storybook 9 for UI component documentation
+- Playwright for end-to-end testing
+- Karma and Jasmine for unit testing
+- ESLint and Prettier for code quality and formatting
+- Angular in-memory-web-api for runtime mock API
+- Chromatic for Storybook visual testing
+- SonarQube integration for code analysis
+- OSV Scanner for dependency vulnerability scanning
 
-Sur Intellij, aller dans File -> Settings -> Languages & Frameworks -> Javascript -> Code Quality Tools -> ESLint, puis cocher "Automatic ESLint configuration" et "Run ESLint --fix on save", et puis "OK"/"Apply".
+---
 
-## Angular in-memory-web-api
+## Available Scripts
 
-Lien vers repo : https://github.com/angular/angular/tree/main/packages/misc/angular-in-memory-web-api  
-in-memory-web-api fait persister les données et les rend modifiables au runtime contrairement à json-server.  
-Aussi, vu qu'il est implémenté via un service dans l'application, il est lancé avec elle et ne requiert pas non plus de lancer un mock server par dessus l'application.
+Run with `npm run <script>`:
+
+- `start` → run Angular dev server
+- `build` → build Angular app
+- `watch` → build in watch mode (development)
+- `test` → run unit tests (Karma + Jasmine)
+- `storybook` → launch Storybook locally
+- `build-storybook` → build static Storybook
+- `lint` → run ESLint
+- `serve:ssr:StarterAngularTemplate` → serve Angular SSR build
+
+---
+
+## Prettier Configuration in IntelliJ
+
+1. Go to `File > Settings > Languages & Frameworks > Javascript > Prettier`
+2. Enable Manual Prettier configuration
+3. Set the Prettier package to:  
+   `~/<project-folder>/node_modules/prettier`
+4. Enable "Run on save"
+5. Apply/OK
+
+---
+
+## ESLint Configuration in IntelliJ
+
+1. Go to `File > Settings > Languages & Frameworks > Javascript > Code Quality Tools > ESLint`
+2. Select Automatic ESLint configuration
+3. Enable "Run ESLint --fix on save"
+4. Apply/OK
+
+---
+
+## Angular In-Memory Web API
+
+This project uses [angular-in-memory-web-api](https://github.com/angular/angular/tree/main/packages/misc/angular-in-memory-web-api) to mock backend data.
+
+- Create a service `InMemoryDataService` implementing `InMemoryDbService`
+- Implement at least one function `createDb()`, for example:
+
+### Register in `app.config.ts`
+
+```ts
+importProvidersFrom(HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService))
+```
+
+#### Key Points
+- Data is persisted in memory during runtime and intercepts all HTTP requests
+- Database resets between tests
+- Default response delay: 500ms (configurable)
+- `responseInterceptor` can be implemented for advanced response customization
+
+**Important:** disable the mock API in production builds.
+
+#### CI/CD Pipeline
+The GitLab CI pipeline runs seven jobs:
+- Build (Angular build with `--configuration=production`)
+- Lint (ESLint)
+- Unit tests (Karma + Jasmine, ChromeHeadless)
+- End-to-end tests (Playwright)
+- SonarQube analysis
+- Chromatic (Storybook visual testing)
+
+#### Variables Defined in .gitlab-ci.yml
+- `ANGULAR_CLI_VERSION` → Angular CLI version (default: 19.2.5)
+- `PLAYWRIGHT_IMAGE` → Docker image for Playwright (default: mcr.microsoft.com/playwright:v1.44.1-jammy)
+- `BUILD_ENV` → Build environment (default: production)
+
+#### GitLab Settings → Required Variables
+- `CHROMATIC_TOKEN` → Chromatic project token
+- `SONAR_TOKEN` → SonarQube token
+
+#### SonarQube Setup
+Update `sonar-project.properties` with the correct projectKey from:
+https://quality.cross-systems.ch/projects
+
+Project Structure
+```pgsql
+Copier le code
+starter-angular-template/
+├── src/                
+├── .gitlab-ci.yml      
+├── sonar-project.properties
+├── package.json
+└── README.md
+```
+
+#### Summary
+This starter kit provides:
+- Angular 19.2.5 with SSR support
+- Code quality tools (Prettier, ESLint, SonarQube)
+- Unit and end-to-end testing (Karma + Playwright)
+- Mock API with in-memory database
+- Storybook with Chromatic integration
+- Secure CI/CD pipeline with OSV dependency scanning
+
+It is a complete foundation for building, testing, and deploying modern Angular applications.
 
 
-Utilisation d'in-memory-web-api :  
-Générer un service 'InMemoryDataService' qui implement 'InMemoryDbService'. Ce service doit contenir au moins une fonction : createDb().  
-Cette fonction doit retourner tout les éléments qui serviront à la mock database. Si elle retourne des éléments extraits d'un json, elle doit être marquée 'async'. Par exemple :  
-async createDb() { return { myElements, randomElements }; }  
-Ensuite dans 'app.config.ts', dans l'array des 'providers' de 'ApplicationConfig', ajouter : 'importProvidersFrom(HttpClientInMemoryWebApiModule.forRoot(InMemoryDataService))'.  
-Le service passé en paramètre est le service qui implement 'InMemoryDbService'.
-
-
-ATTENTION : Bien penser plus tard à mettre une condition pour ne pas utiliser l'api mock en prod.
-
-
-Pour une utilisation basique c'est tout. Le mock API se charge d'intercepter toute requête sortante, modifier les collections en mémoire, et retourner une réponse.  
-La mock db est reset entre chaque test pour éviter leurs contamination.  
-La mock db inclue aussi par défaut un délai de 500 ms qui peut être changé à souhait dans la config.  
-
-
-Il est aussi possible d'inclure un intercepteur :  
-responseInterceptor(responseOptions: ResponseOptions, requestInfo: RequestInfo) { }  
-ResponseOptions et RequestInfo sont à importés de 'angular-in-memory-web-api'. requestInfo est la requête entrante et responseOptions la requête sortante.  
-En utilisant requestInfo.collectionName on peut récupérer l'endpoint spécifique de la requête, et avec requestInfo.method le type de requête.  
-En reprenant l'exemple plus tôt de 'async createDb() { return { myElements, randomElements }; }' on pourrait avoir :  
-responseInterceptor(responseOptions: ResponseOptions, requestInfo: RequestInfo) {  
-if (requestInfo.collection === 'myElements' && requestInfo.method.toLowerCase() === 'post') {  responseOptions.body === requestInfo.collections; }  
-return responseOptions; }  
-Cette exemple va intercepter toute requête sortante, puis si la requête est sur l'endpoint de 'myElements' et de type 'post', la réponse sera la collection en mémoire de 'myElements'.
-Si la mock db commence avec 3 éléments, après le post et l'ajout d'un 4eme élément, la collection de 'myElements' contiendra 4 éléments et les retournera.
-
-## CI
-
-La CI fait tourner 7 jobs : build de l'application, eslint, tests karma et tests playwright, sonarQube, OSV scanner, et chromatic.  
-Il y a plusieurs variables qui peuvent être amenées à être changées, dans le .gitlab-ci.yml et dans les Settings sur GitLab directement.
-Dans .gitlab-ci.yml, les variables sont :  
-- ANGULAR_CLI_VERSION pour la version d'Angular utilisée lors de l'installation, la version actuelle est la 18.0.1  
-- PLAYWRIGHT_IMAGE pour l'image utilisée des tests playwright : mcr.microsoft.com/playwright:v1.44.1-jammy maintenant  
-- BUILD_ENV pour l'environnement de build de l'application  
-
-Dans les Settings sur GitLab, les variables qui DOIVENT être changées sont :  
-- CHROMATIC_TOKEN, token fourni par chromatic  
-- SONAR_TOKEN, token fourni par SonarQube  
-
-Pour SonarQube, il y a aussi la projectKey à changer dans sonar-project.properties par celle du projet sur https://quality.cross-systems.ch/projects : la clé se trouve dans l'onglet "Project Information".  
-Pour OSV scanner, voici la documentation qui peut être amenée à changer :  https://statics.teams.cdn.office.net/evergreen-assets/safelinks/1/atp-safelinks.html  
 

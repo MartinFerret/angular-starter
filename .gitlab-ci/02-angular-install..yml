@@ -1,0 +1,2 @@
+.angular-install:
+  extends: .npm-install
